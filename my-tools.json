@@ -1,0 +1,10 @@
+{
+  "launcher": {
+    "type": "SCRIPT",
+    "target": "abrir-custom-aw-gba.ps1",
+    "args": [],
+    "openUrl": "http://localhost:8100/",
+    "waitSeconds": 20,
+    "stopArgs": ["-Parar"]
+  }
+}
