@@ -34,3 +34,18 @@ test('cada misión: los cuarteles se alcanzan a pie y el reparto de propiedades 
     if (m.id !== 'm1') assert.ok(Object.entries(s.props).some(([k, p]) => p.owner === 0 && s.t[Math.floor(k / s.w)][k % s.w] === 'factory'), `${m.id}: debe haber fábrica propia`);
   }
 });
+
+test('cada misión declara un comandante por jugador y los diálogos nombran al correcto', async () => {
+  const { FACTIONS } = await import('../js/data/factions.js');
+  const names = new Set(MISSIONS.flatMap((m) => m.players.map((p) => `${p.faction}:${p.cmd}`)));
+  assert.ok(names.size >= 20, `variedad de comandantes: ${names.size}`);
+  for (const m of MISSIONS) {
+    const cmds = m.players.map((p) => { assert.ok(Number.isInteger(p.cmd), `${m.id}: falta cmd`); const c = FACTIONS[p.faction].cmds[p.cmd]; assert.ok(c, `${m.id}: cmd inexistente`); return c.name; });
+    for (const l of m.intro) {
+      const known = Object.values(FACTIONS).some((F) => F.cmds.some((c) => c.name === l.who));
+      assert.ok(known, `${m.id}: «${l.who}» no es un comandante`);
+      assert.ok(cmds.includes(l.who), `${m.id}: «${l.who}» habla pero no participa (${cmds.join(', ')})`);
+    }
+  }
+  for (let i = 1; i < MISSIONS.length; i++) assert.notDeepEqual(MISSIONS[i].players.map((p) => p.cmd + p.faction), MISSIONS[i - 1].players.map((p) => p.cmd + p.faction));
+});

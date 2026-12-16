@@ -51,7 +51,7 @@ export class Menus {
       })))));
   }
   briefing(m) {
-    const cmd = FACTIONS[m.players[0].faction].cmd;
+    const cmd = cmdOf(m.players[0].faction, m.players[0].cmd);
     this.show(h('div', { class: 'page' }, h('div', { class: 'col dlg' }, this.back(() => this.campaign()), h('h1', {}, m.name),
       h('div', { class: 'card' }, ...m.intro.map((l) => { const f = FACTION_IDS.find((k) => FACTIONS[k].cmds.some((c) => c.name === l.who)); return h('div', { class: 'who-row' }, f && portraitImg(f, 56, FACTIONS[f].cmds.findIndex((c) => c.name === l.who)), h('p', {}, h('span', { class: 'who' }, `${l.who}: `), l.text)); })),
       h('div', { class: 'card' }, h('b', {}, 'Objetivo'), h('p', {}, m.goal), h('p', { class: 'mut' }, `Tiempo: ${WEATHER[m.weather ?? 'clear'].icon} ${WEATHER[m.weather ?? 'clear'].name} (${WEATHER[m.weather ?? 'clear'].desc}) · Comandas: ${cmd.name} (${FACTIONS[m.players[0].faction].name}) · Recompensa: ${m.reward} ₡`)),
