@@ -322,9 +322,14 @@ export class Game {
       h('button', { class: 'pri', onclick: () => this.closeModal() }, 'Continuar'),
       h('button', { onclick: () => { this.autoSave(true); toast('Partida guardada'); } }, 'Guardar'),
       h('button', { onclick: () => { this.autoSave(true); this.onExit(); } }, 'Guardar y salir al menú'),
-      h('button', { class: 'warn', onclick: () => { if (confirm('¿Abandonar la partida sin guardar?')) { this.profile.game = null; this.onSave(); this.onExit(); } } }, 'Abandonar partida'),
+      h('button', { class: 'warn', onclick: () => this.confirmAbandon() }, 'Abandonar partida'),
       h('label', {}, `Velocidad de la IA: ${['', 'normal', 'rápida'][set.speed] ?? 'normal'}`, h('select', { onchange: (e) => { set.speed = Number(e.target.value); this.onSave(); } }, ...[['1', 'Normal'], ['2', 'Rápida'], ['4', 'Muy rápida']].map(([v, t]) => h('option', { value: v, selected: String(set.speed) === v }, t)))));
     this.modal(sheet);
+  }
+  confirmAbandon() {
+    this.modal(h('div', { class: 'sheet dlg' }, h('h3', {}, 'Abandonar partida'), h('p', {}, 'Se perderá la partida actual sin guardar.'),
+      h('button', { class: 'warn', onclick: () => { this.closeModal(); this.profile.game = null; this.onSave(); this.onExit(); } }, 'Abandonar'),
+      h('button', { class: 'pri', onclick: () => this.pauseMenu() }, 'Cancelar')), true);
   }
   autoSave(force) {
     if (!force && this.s.winner) return;
