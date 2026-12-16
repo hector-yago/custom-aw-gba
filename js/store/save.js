@@ -1,18 +1,19 @@
 // Guardado local con versión de esquema y migraciones; exportar/importar en JSON.
 import { START_UNLOCKS } from '../data/shop.js';
-export const SCHEMA = 2;
+export const SCHEMA = 3;
 const KEY = 'chromafront.profile';
 
 export const defaults = () => ({
   v: SCHEMA, coins: 0,
   unlocked: structuredClone(START_UNLOCKS),
-  campaign: { done: {} },
+  campaign: { done: {}, ranks: {} },
   settings: { music: 0.6, sfx: 0.8, speed: 1, palette: 'base', track: 'marcha', fogDefault: false },
   game: null, stats: { played: 0, won: 0 }, persisted: null,
 });
 
 // Migraciones: cada una sube un número de versión. Nunca se borra nada sin migrar.
 const MIGRATIONS = { 1: (p) => ({ ...p, unlocked: { ...p.unlocked, xcmds: p.unlocked?.xcmds ?? [] } }) }; // v2: comandantes extra comprables aparte
+MIGRATIONS[2] = (p) => ({ ...p, campaign: { ...p.campaign, ranks: p.campaign?.ranks ?? {} } }); // v3: mejor rango por misión
 export function migrate(p) {
   let cur = p?.v ?? 0;
   while (cur < SCHEMA) { p = MIGRATIONS[cur]?.(p) ?? p; cur++; }

@@ -9,6 +9,7 @@ import { TERRAIN } from './data/terrain.js';
 import { UNITS } from './data/units.js';
 import { FACTIONS } from './data/factions.js';
 import { MISSIONS, buildMission } from './data/campaign.js';
+import { missionScore, missionStats, betterRank, averageRank } from './core/rank.js';
 import { SKIRMISH_MAPS } from './data/shop.js';
 import { generateMap } from './gen/mapgen.js';
 import { Board } from './render/board.js';
@@ -62,10 +63,10 @@ const app = {
   },
   ended(state, meta, r) {
     const p = this.profile; p.stats.played++;
-    let coins = 0, first = false;
+    let coins = 0, first = false, sc = null;
     if (r.won) {
       p.stats.won++;
-      if (meta.kind === 'mission') { const m = MISSIONS.find((x) => x.id === meta.id); first = !p.campaign.done[m.id]; coins = first ? m.reward : Math.round(m.reward * 0.25); p.campaign.done[m.id] = true;
+      if (meta.kind === 'mission') { const m = MISSIONS.find((x) => x.id === meta.id); sc = missionScore(missionStats(state, m)); const prev = (p.campaign.ranks ??= {})[m.id]; if (!prev || sc.score > prev.score) p.campaign.ranks[m.id] = { rank: betterRank(sc.rank, prev?.rank ?? 'C'), score: sc.score }; first = !p.campaign.done[m.id]; coins = first ? m.reward : Math.round(m.reward * 0.25); p.campaign.done[m.id] = true;
         // los veteranos (con experiencia) sobreviven a la misión y te acompañarán en la siguiente
         const NAMES = ['Paco', 'Lola', 'Nico', 'Marta', 'Dani', 'Rosa', 'Toni', 'Alba', 'Iker', 'Sara', 'Beto', 'Nuria', 'Hugo', 'Pilar', 'Rubén', 'Cleo'];
         p.campaign.vets = state.units.filter((u) => u.owner === 0 && (u.xp ?? 0) >= 8 && UNITS[u.type].layer !== 'sea').sort((x, y) => (y.xp ?? 0) - (x.xp ?? 0)).slice(0, 6)
@@ -80,7 +81,12 @@ const app = {
     const next = m && r.won ? MISSIONS[MISSIONS.indexOf(m) + 1] : null;
     const txt = m ? (r.won ? m.win : m.lose) : r.won ? '¡Victoria!' : 'Derrota.';
     const why = { survive: 'Resististe el tiempo necesario.', days: 'Se acabó el tiempo; ganó quien tenía más fuerza.', victory: '' }[r.reason] ?? '';
-    const sheet = h('div', { class: 'sheet dlg' }, h('h3', {}, r.won ? '🏆 Victoria' : '💀 Derrota'), h('p', {}, txt), why && h('p', { class: 'mut' }, why), h('p', {}, `Días: ${r.days} · Monedas ganadas: `, h('b', { class: 'coins' }, `+${coins}`)),
+    const L = { speed: 'Rapidez (máx. 40)', survival: 'Bajas propias (máx. 30)', destruction: 'Tropas destruidas (máx. 20)', economy: 'Propiedades (máx. 10)' };
+    const best = m ? p.campaign.ranks?.[m.id] : null;
+    const final = m && r.won && m === MISSIONS[MISSIONS.length - 1] ? averageRank(p.campaign.ranks ?? {}, MISSIONS.map((x) => x.id)) : null;
+    const sheet = h('div', { class: 'sheet dlg' }, h('h3', {}, r.won ? '🏆 Victoria' : '💀 Derrota'), h('p', {}, txt),
+      sc && h('div', { class: 'rankbox' }, h('span', { class: `rank rank-${sc.rank}` }, sc.rank), h('div', {}, h('b', {}, `${sc.score} puntos`), ...Object.entries(sc.parts).map(([k, v]) => h('div', { class: 'mut' }, `${L[k]}: ${v}`)), best && h('div', { class: 'mut' }, `Mejor rango: ${best.rank} (${best.score})`))),
+      final && h('div', { class: 'card' }, h('h3', {}, '🎖 ¡Campaña completada!'), h('p', {}, 'Victoria global: los colores respiran. Rango medio de las 16 misiones: ', h('span', { class: `rank rank-${final.rank}` }, final.rank), ` (${final.score} puntos).`)), why && h('p', { class: 'mut' }, why), h('p', {}, `Días: ${r.days} · Monedas ganadas: `, h('b', { class: 'coins' }, `+${coins}`)),
       next && h('button', { class: 'pri', onclick: () => { this.stopBoard(); this.menus.briefing(next); } }, `Siguiente: ${next.name}`),
       h('button', { onclick: () => { this.stopBoard(); this.menus.title(); } }, 'Volver al menú'));
     $('#hud').append(h('div', { class: 'modal center' }, sheet));

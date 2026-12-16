@@ -49,3 +49,18 @@ test('cada misión declara un comandante por jugador y los diálogos nombran al 
   }
   for (let i = 1; i < MISSIONS.length; i++) assert.notDeepEqual(MISSIONS[i].players.map((p) => p.cmd + p.faction), MISSIONS[i - 1].players.map((p) => p.cmd + p.faction));
 });
+
+test('rango de misión: fórmula, umbrales y mejor rango', async () => {
+  const { missionScore, rankFor, betterRank, averageRank } = await import('../js/core/rank.js');
+  const base = { days: 5, par: 10, limit: 20, lost: 0, killed: 10, props: 5, totalProps: 5 };
+  assert.deepEqual(missionScore(base), { parts: { speed: 40, survival: 30, destruction: 20, economy: 10 }, score: 100, rank: 'S' });
+  assert.equal(missionScore({ ...base, days: 15 }).parts.speed, 20);
+  assert.equal(missionScore({ ...base, days: 20 }).parts.speed, 0);
+  assert.equal(missionScore({ ...base, lost: 20 }).parts.survival, 0);
+  assert.equal(missionScore({ ...base, limit: 0, par: 0 }).parts.speed, 40);
+  assert.deepEqual(['S', 'A', 'B', 'C'].map((r) => rankFor({ S: 90, A: 75, B: 55, C: 0 }[r])), ['S', 'A', 'B', 'C']);
+  assert.equal(rankFor(89), 'A'); assert.equal(rankFor(54), 'C');
+  assert.equal(betterRank('B', 'A'), 'A'); assert.equal(betterRank('C', 'C'), 'C');
+  assert.deepEqual(averageRank({ m1: { score: 100 }, m2: { score: 60 } }, ['m1', 'm2', 'm3']), { score: 80, rank: 'A' });
+  assert.equal(averageRank({}, ['m1']), null);
+});

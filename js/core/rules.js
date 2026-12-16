@@ -5,6 +5,7 @@ import { FACTIONS, METER_MAX, rosterOf, skinMod, skinCost, cmdOf as cmdOfFaction
 import { addUnit } from './state.js';
 import { weatherMove, weatherSlow, visWithWeather, advanceWeather, weatherAtk, weatherRange, canBurn, pickWeather } from './weather.js';
 import { EFFECTS, CARD_IDS, ORDER_IDS, ORDER_COST, CARD_EVERY, fxModSum, fxVision, buildPrice, pickN } from './fx.js';
+import { tallyLoss } from './rank.js';
 
 export const idx = (s, x, y) => y * s.w + x;
 export const inb = (s, x, y) => x >= 0 && y >= 0 && x < s.w && y < s.h;
@@ -241,7 +242,7 @@ export function resolveAttack(s, att, def) {
 }
 function removeUnit(s, id) {
   const i = s.units.findIndex((u) => u.id === id);
-  if (i >= 0) s.units.splice(i, 1);
+  if (i >= 0) { tallyLoss(s, s.units[i].owner); s.units.splice(i, 1); }
 }
 
 // ---------- Acciones ----------

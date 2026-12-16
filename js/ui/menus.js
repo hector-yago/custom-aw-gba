@@ -47,7 +47,7 @@ export class Menus {
     this.show(h('div', { class: 'page' }, h('div', { class: 'col' }, this.back(), h('h1', {}, 'Campaña'), this.coinsBadge(),
       h('div', { class: 'list' }, ...MISSIONS.map((m, i) => {
         const open = i === 0 || done[MISSIONS[i - 1].id];
-        return h('button', { class: 'card', disabled: !open, onclick: () => this.briefing(m) }, h('div', { class: 'item' }, h('div', {}, h('b', {}, `${i + 1}. ${m.name}`), h('div', { class: 'mut' }, open ? `${FACTIONS[m.players[0].faction].name} · ${LEVEL_NAMES[m.level].split(' ')[0]}${m.fog ? ' · niebla' : ''}` : 'Bloqueada: supera la anterior')), h('span', {}, done[m.id] ? '✔' : open ? '▶' : '🔒')));
+        return h('button', { class: 'card', disabled: !open, onclick: () => this.briefing(m) }, h('div', { class: 'item' }, h('div', {}, h('b', {}, `${i + 1}. ${m.name}`), h('div', { class: 'mut' }, open ? `${FACTIONS[m.players[0].faction].name} · ${LEVEL_NAMES[m.level].split(' ')[0]}${m.fog ? ' · niebla' : ''}` : 'Bloqueada: supera la anterior')), h('span', {}, done[m.id] ? h('span', {}, this.p.campaign.ranks?.[m.id] ? h('span', { class: `rank rank-${this.p.campaign.ranks[m.id].rank} sm` }, this.p.campaign.ranks[m.id].rank) : '', ' ✔') : open ? '▶' : '🔒')));
       })))));
   }
   briefing(m) {
